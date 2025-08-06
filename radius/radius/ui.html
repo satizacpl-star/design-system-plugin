@@ -1,0 +1,73 @@
+<html>
+  <head>
+    <style>
+      body {
+        font-family: Inter, sans-serif;
+        padding: 20px;
+        font-size: 14px;
+      }
+      h3 {
+        margin-bottom: 16px;
+      }
+      .input-row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      input {
+        padding: 6px;
+        border-radius: 4px;
+        border: 1px solid #ccc;
+        width: 100%;
+        font-size: 13px;
+      }
+      button {
+        width: 100%;
+        padding: 10px;
+        font-size: 14px;
+        background: black;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-top: 16px;
+      }
+      button:hover {
+        background: #333;
+      }
+    </style>
+  </head>
+  <body>
+    <h3>Radius Token Generator</h3>
+    <div id="radii">
+      <div class="input-row">
+        <input type="text" placeholder="Name" value="Radius XS" />
+        <input type="number" placeholder="Radius px" value="2" />
+      </div>
+      <div class="input-row">
+        <input type="text" placeholder="Name" value="Radius SM" />
+        <input type="number" placeholder="Radius px" value="4" />
+      </div>
+      <div class="input-row">
+        <input type="text" placeholder="Name" value="Radius MD" />
+        <input type="number" placeholder="Radius px" value="8" />
+      </div>
+    </div>
+    <button id="generate">Generate Radius Tokens</button>
+
+    <script>
+      document.getElementById('generate').onclick = () => {
+        const rows = document.querySelectorAll('#radii .input-row');
+        const radii = [];
+        rows.forEach(row => {
+          const [name, radius] = row.querySelectorAll('input');
+          radii.push({
+            name: name.value,
+            radius: parseInt(radius.value)
+          });
+        });
+        parent.postMessage({ pluginMessage: { type: 'generate', radii } }, '*');
+      };
+    </script>
+  </body>
+</html>

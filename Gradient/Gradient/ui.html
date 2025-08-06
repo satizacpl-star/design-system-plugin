@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: sans-serif; padding: 16px; width: 300px; }
+    label { display: block; margin-top: 8px; font-size: 13px; }
+    input[type="color"] { margin-right: 4px; }
+    .color-stop { display: flex; align-items: center; margin-bottom: 6px; }
+    .preview { margin-top: 12px; height: 60px; border: 1px solid #ccc; }
+    .btn { margin-top: 12px; width: 100%; padding: 8px; }
+  </style>
+</head>
+<body>
+  <h3>Gradient Generator</h3>
+
+  <label>Canvas Size (px)</label>
+  <input type="number" id="width" placeholder="Width" value="400" />
+  <input type="number" id="height" placeholder="Height" value="200" />
+
+  <label>Angle</label>
+  <input type="number" id="angle" value="90" />°
+
+  <label>Gradient Stops</label>
+  <div id="stops"></div>
+  <button onclick="addStop()">➕ Add Stop</button>
+
+  <label><input type="checkbox" id="animate" /> Animate (Blur FX)</label>
+  <label><input type="checkbox" id="saveStyle" /> Save as Style</label>
+  <label><input type="checkbox" id="autoLayout" /> Add to Auto Layout</label>
+  <label><input type="checkbox" id="exportToken" /> Export as Token</label>
+
+  <div class="preview" id="preview"></div>
+
+  <button class="btn" onclick="generate()">🎨 Generate Gradient</button>
+
+  <script>
+    function addStop(color) {
+      var stopDiv = document.createElement('div');
+      stopDiv.className = 'color-stop';
+      var input = document.createElement('input');
+      input.type = 'color';
+      input.value = color || '#ff0000';
+      input.oninput = updatePreview;
+      stopDiv.appendChild(input);
+      document.getElementById('stops').appendChild(stopDiv);
+      updatePreview();
+    }
+
+    function updatePreview() {
+      var colors = [];
+      var inputs = document.querySelectorAll('#stops input[type="color"]');
+      for (var i = 0; i < inputs.length; i++) {
+        colors.push(inputs[i].value);
+      }
+      var angle = document.getElementById('angle').value || 90;
+      document.getElementById('preview').style.background = 'linear-gradient(' + angle + 'deg, ' + colors.join(', ') + ')';
+    }
+
+    function generate() {
+      var colors = [];
+      var inputs = document.querySelectorAll('#stops input[type="color"]');
+      for (var i = 0; i < inputs.length; i++) {
+        colors.push(inputs[i].value);
+      }
+
+      parent.postMessage({
+        pluginMessage: {
+          type: 'generate-gradient',
+          settings: {
+            width: parseInt(document.getElementById('width').value, 10),
+            height: parseInt(document.getElementById('height').value, 10),
+            angle: parseFloat(document.getElementById('angle').value),
+            colors: colors,
+            animate: document.getElementById('animate').checked,
+            saveStyle: document.getElementById('saveStyle').checked,
+            autoLayout: document.getElementById('autoLayout').checked,
+            exportToken: document.getElementById('exportToken').checked
+          }
+        }
+      }, '*');
+    }
+
+    addStop('#ff0000');
+    addStop('#0000ff');
+  </script>
+</body>
+</html>

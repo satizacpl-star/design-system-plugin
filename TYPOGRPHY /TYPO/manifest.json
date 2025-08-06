@@ -1,0 +1,8 @@
+{
+  "name": "Typography System Generator",
+  "id": "com.example.typography-system",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"]
+}

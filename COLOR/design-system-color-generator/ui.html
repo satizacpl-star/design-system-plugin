@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    h3 { margin-top: 0; }
+    .color-list { margin-bottom: 16px; }
+    .color-item { display: flex; align-items: center; margin-bottom: 8px; }
+    .color-item input { margin-right: 4px; }
+    button { padding: 6px 12px; margin-top: 8px; }
+    .grid { margin-top: 16px; }
+    .row-label { font-weight: bold; margin-top: 12px; }
+    .swatch-row { display: grid; grid-template-columns: repeat(10, 50px); gap: 4px; }
+    .swatch {
+      width: 50px; height: 50px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid #ccc;
+      display: flex; align-items: flex-end; justify-content: center;
+      font-size: 10px;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <h3>Advanced Design System Palette</h3>
+  <div class="color-list" id="colorList"></div>
+  <button id="addColor">+ Add Base Color</button>
+  <button id="generate">Generate Palette</button>
+  <div class="grid" id="grid"></div>
+
+  <script>
+    const colorList = document.getElementById("colorList");
+    const grid = document.getElementById("grid");
+    let colors = [];
+
+    function addColor(name = "", hex = "#000000") {
+      const div = document.createElement("div");
+      div.className = "color-item";
+      div.innerHTML = `
+        <input type="text" placeholder="Name" value="${name}" class="name"/>
+        <input type="color" value="${hex}" class="hex"/>
+        <button class="remove">×</button>
+      `;
+      colorList.appendChild(div);
+
+      div.querySelector(".remove").onclick = () => {
+        div.remove();
+      };
+    }
+
+    document.getElementById("addColor").onclick = () => addColor();
+
+    document.getElementById("generate").onclick = () => {
+      const inputs = colorList.querySelectorAll(".color-item");
+      colors = [];
+      inputs.forEach(div => {
+        const name = div.querySelector(".name").value.trim();
+        const hex = div.querySelector(".hex").value;
+        if (name && hex) {
+          colors.push({ name, hex });
+        }
+      });
+      parent.postMessage({ pluginMessage: { type: "generate", colors } }, "*");
+    };
+
+    onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+      if (msg.type === "palette") {
+        grid.innerHTML = "";
+        let currentName = "";
+        let rowDiv;
+
+        msg.palette.forEach((swatch, index) => {
+          if (swatch.name !== currentName) {
+            const label = document.createElement("div");
+            label.className = "row-label";
+            label.textContent = swatch.name;
+            grid.appendChild(label);
+
+            rowDiv = document.createElement("div");
+            rowDiv.className = "swatch-row";
+            grid.appendChild(rowDiv);
+
+            currentName = swatch.name;
+          }
+
+          const div = document.createElement("div");
+          div.className = "swatch";
+          div.style.backgroundColor = swatch.hex;
+          div.title = `${swatch.name} ${swatch.shade} ${swatch.hex}`;
+          div.innerHTML = `<div>${swatch.shade}</div>`;
+          div.onclick = () => {
+            parent.postMessage({ pluginMessage: { type: "apply", hex: swatch.hex } }, "*");
+          };
+          rowDiv.appendChild(div);
+        });
+      }
+    };
+
+    // Add 2 initial colors by default
+    addColor("Blue", "#3366FF");
+    addColor("Fuchsia", "#FF66CC");
+  </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<html>
+  <head>
+    <style>
+      body {
+        font-family: Inter, sans-serif;
+        padding: 20px;
+        background: #fff;
+        color: #111;
+        font-size: 14px;
+      }
+      label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 500;
+      }
+      select, input, button {
+        width: 100%;
+        padding: 8px;
+        font-size: 14px;
+        margin-bottom: 20px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        box-sizing: border-box;
+      }
+      button {
+        background-color: #000;
+        color: white;
+        border: none;
+        cursor: pointer;
+      }
+      button:hover {
+        background-color: #333;
+      }
+    </style>
+  </head>
+  <body>
+    <h3>Typography System Generator</h3>
+    <label for="font-family">Font Family</label>
+    <select id="font-family">
+      <option value="Inter">Inter</option>
+      <option value="Roboto">Roboto</option>
+      <option value="SF Pro">SF Pro</option>
+    </select>
+
+    <label for="font-weight">Font Weight</label>
+    <select id="font-weight">
+      <option value="Regular">Regular</option>
+      <option value="Medium">Medium</option>
+      <option value="Bold">Bold</option>
+    </select>
+
+    <label for="display-size">Display Size (px)</label>
+    <input type="number" id="display-size" value="72" min="10" />
+
+    <label for="collection">Collection Name (optional)</label>
+    <input type="text" id="collection" placeholder="Typography" />
+
+    <button id="generate">Generate Typography System</button>
+
+    <script>
+      document.getElementById('generate').onclick = () => {
+        const fontFamily = document.getElementById('font-family').value;
+        const fontWeight = document.getElementById('font-weight').value;
+        const displaySize = document.getElementById('display-size').value;
+        const collection = document.getElementById('collection').value;
+
+        parent.postMessage({ pluginMessage: {
+          type: 'generate', fontFamily, fontWeight, displaySize, collection
+        }}, '*');
+      };
+    </script>
+  </body>
+</html>
